@@ -877,13 +877,13 @@
             <form id="contactForm" action="https://formsubmit.co/projectgreen3d@gmail.com" method="POST" class="spotlight-card p-6 sm:p-8 rounded-2xl space-y-5">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-xl font-bold text-white">Send a Quick Message</h3>
-                <span class="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">Direct to Email</span>
+          <!-- Right Column: Direct-to-Gmail Contact Form (Opens Gmail Compose in New Tab) -->
+          <div class="lg:col-span-7 reveal">
+            <form id="contactForm" class="spotlight-card p-6 sm:p-8 rounded-2xl space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-xl font-bold text-white">Send a Quick Message</h3>
+                <span class="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">Direct via Gmail</span>
               </div>
-
-              <!-- Spam Honeypot & Hidden Email Metadata (CAPTCHA enabled by default for no-key sending) -->
-              <input id="honeypot" type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-              <input type="hidden" name="_subject" value="New Portfolio Inquiry for Neville Dean Pascual" />
-              <input type="hidden" name="_template" value="table" />
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -913,10 +913,21 @@
                 <textarea id="senderMessage" name="message" rows="4" required placeholder="Tell me about your property portfolio, project, or administrative needs..." class="w-full px-4 py-3 rounded-xl bg-[#07080a]/80 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all resize-none"></textarea>
               </div>
 
+              <!-- Inline Confirmation Banner -->
+              <div id="gmailConfirmation" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-start gap-3" role="status" aria-live="polite">
+                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                  <p class="font-semibold text-emerald-200">Gmail opened in a new tab!</p>
+                  <p class="text-xs text-emerald-300/80 mt-0.5">Your message is pre-filled and ready to send to <strong class="text-white">projectgreen3d@gmail.com</strong>.</p>
+                </div>
+              </div>
+
               <div class="flex flex-wrap items-center gap-3">
                 <button id="submitBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-[#07080a] font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                  <span>Send Message</span>
+                  <span>Send via Gmail</span>
                 </button>
                 <button id="copyMessageBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-sm transition-all">
                   Copy Message
@@ -1117,8 +1128,35 @@
       renderToolTabs();
       renderToolGrid();
 
-      // 7. Contact Form Copy Helper (Form submits natively via standard HTML POST to FormSubmit.co)
+      // 7. Contact Form: Open Gmail Web Compose in New Tab + Copy Helper
+      const contactForm = document.getElementById('contactForm');
+      const gmailConfirmation = document.getElementById('gmailConfirmation');
       const copyMessageBtn = document.getElementById('copyMessageBtn');
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('senderName').value.trim();
+        const email = document.getElementById('senderEmail').value.trim();
+        const service = document.getElementById('serviceNeeded').value;
+        const message = document.getElementById('senderMessage').value.trim();
+
+        if (!name || !email || !message) {
+          showToast('Please fill in your name, email, and message.');
+          return;
+        }
+
+        const subject = `Portfolio Inquiry: ${service} — ${name}`;
+        const body = `Name: ${name}\nEmail: ${email}\nService: ${service}\n\nMessage:\n${message}`;
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=projectgreen3d@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+        window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+
+        if (gmailConfirmation) {
+          gmailConfirmation.classList.remove('hidden');
+        }
+        showToast('Gmail opened in a new tab!');
+      });
 
       copyMessageBtn.addEventListener('click', () => {
         const name = document.getElementById('senderName').value.trim();
